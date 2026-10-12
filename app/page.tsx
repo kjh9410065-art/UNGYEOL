@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, CalendarDays, ChevronDown, Menu, Search, Sparkles, Star, X } from "lucide-react";
 import "./page.css";
 
@@ -29,15 +29,19 @@ export default function Home() {
   const [menuOpen,setMenuOpen] = useState(false);
   const [selectedZodiac,setSelectedZodiac] = useState("전체");
 
+  // 한국 시간의 날짜를 표시하며 열린 페이지도 자정 이후 갱신합니다.
+  const [today,setToday]=useState("");
+  useEffect(()=>{const update=()=>setToday(new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",year:"numeric",month:"long",day:"numeric"}).format(new Date()));update();const timer=setInterval(update,60000);return()=>clearInterval(timer);},[]);
+  useEffect(()=>{const close=(event:KeyboardEvent)=>{if(event.key==="Escape")setMenuOpen(false);};document.addEventListener("keydown",close);return()=>document.removeEventListener("keydown",close);},[]);
   return <main>
     <section className="hero">
       <div className="hero-bg"/>
       <header className="header">
         <a className="brand" href="#"><strong>UNGYEOL</strong><span>나를 비추는 운명의 빛</span></a>
         <nav className="desktop-nav">{["오늘의 운세","타로","사주","월간 리포트","궁합","운세 캘린더","프리미엄"].map(item=><a href="#fortune" key={item}>{item}</a>)}</nav>
-        <div className="header-actions"><button aria-label="검색"><Search size={18}/></button><button className="login">로그인</button><a className="header-cta" href="#fortune">지금 시작하기</a><button className="mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label="메뉴">{menuOpen?<X/>:<Menu/>}</button></div>
+        <div className="header-actions"><button aria-label="검색"><Search size={18}/></button><button className="login">로그인</button><a className="header-cta" href="#fortune">지금 시작하기</a><button className="mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label={menuOpen?"메뉴 닫기":"메뉴 열기"} aria-expanded={menuOpen} aria-controls="mobile-navigation">{menuOpen?<X/>:<Menu/>}</button></div>
       </header>
-      {menuOpen&&<div className="mobile-nav">{["오늘의 운세","타로","사주","월간 리포트","궁합","운세 캘린더","프리미엄"].map(item=><a href="#fortune" onClick={()=>setMenuOpen(false)} key={item}>{item}<ArrowRight size={16}/></a>)}</div>}
+      {menuOpen&&<nav id="mobile-navigation" className="mobile-nav">{["오늘의 운세","타로","사주","월간 리포트","궁합","운세 캘린더","프리미엄"].map(item=><a href="#fortune" onClick={()=>setMenuOpen(false)} key={item}>{item}<ArrowRight size={16}/></a>)}</nav>}
       <div className="hero-inner">
         <div className="hero-copy"><p className="eyebrow">A BRIGHTER YOU</p><h1>오늘, 당신의 이야기를<br/><em>조금 더 빛나게.</em></h1><p className="hero-description">운결은 단순한 운세가 아닌,<br/>당신의 하루를 더 나은 방향으로 이끄는 작은 가이드입니다.</p><a className="primary-btn" href="#fortune">무료 오늘의 운세 보기 <ArrowRight size={17}/></a></div>
         <div className="moon-scene"><div className="moon-halo"/><div className="moon"/><div className="mountains"/><div className="oracle-table"><div className="crystal"><Sparkles size={20}/></div><div className="candle c1"/><div className="candle c2"/></div></div>
@@ -52,8 +56,8 @@ export default function Home() {
     </section>
 
     <section className="daily" id="fortune">
-      <div className="daily-head"><div><p className="eyebrow dark">DAILY FORTUNE</p><h2>오늘의 운세</h2><p>지금 이 순간, 당신에게 전하는 특별한 메시지</p></div><button className="date-picker"><CalendarDays size={18}/> 2026년 10월 8일 <ChevronDown size={16}/></button></div>
-      <div className="zodiac-row">{zodiac.map(item=><button className={selectedZodiac===item?"active":""} onClick={()=>setSelectedZodiac(item)} key={item}>{item}</button>)}</div>
+      <div className="daily-head"><div><p className="eyebrow dark">DAILY FORTUNE</p><h2>오늘의 운세</h2><p>지금 이 순간, 당신에게 전하는 특별한 메시지</p></div><div className="date-picker" aria-live="polite"><CalendarDays size={18}/> {today||"오늘"}</div></div>
+      <div className="zodiac-row">{zodiac.map(item=><button className={selectedZodiac===item?"active":""} aria-pressed={selectedZodiac===item} onClick={()=>setSelectedZodiac(item)} key={item}>{item}</button>)}</div>
       <div className="fortune-grid">{fortunes.map(([title,icon,tone,text])=><article className="fortune-card" key={title}><div className={"fortune-art "+tone}><span>{icon}</span></div><div className="fortune-copy"><span className="mini-label">TODAY'S {title.toUpperCase()}</span><h3>{title}</h3><p>{text}</p><a href="#fortune">자세히 보기 <ArrowRight size={15}/></a></div></article>)}</div>
     </section>
     <footer><div><strong>UNGYEOL</strong><span>나를 비추는 운명의 빛</span></div><p>© 2026 UNGYEOL. All rights reserved.</p></footer>
