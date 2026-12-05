@@ -60,6 +60,6 @@ export default function Home() {
       <div className="zodiac-row">{zodiac.map(item=><button className={selectedZodiac===item?"active":""} aria-pressed={selectedZodiac===item} onClick={()=>setSelectedZodiac(item)} key={item}>{item}</button>)}</div>
       <div className="fortune-grid">{fortunes.map(([title,icon,tone,text])=><article className="fortune-card" key={title}><div className={"fortune-art "+tone}><span>{icon}</span></div><div className="fortune-copy"><span className="mini-label">TODAY'S {title.toUpperCase()}</span><h3>{title}</h3><p>{text}</p><a href="#fortune">자세히 보기 <ArrowRight size={15}/></a></div></article>)}</div>
     </section>
-    <footer><div><strong>UNGYEOL</strong><span>나를 비추는 운명의 빛</span></div><p>© 2026 UNGYEOL. All rights reserved.</p></footer>
+    <footer><div><strong>UNGYEOL</strong><span>나를 비추는 운명의 빛</span></div><p>운영자: JHTC(제이치티씨) · © 2026 UNGYEOL. All rights reserved.</p></footer>
   </main>;
 }
